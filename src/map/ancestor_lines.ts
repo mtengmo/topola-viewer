@@ -2,6 +2,7 @@ import {ModelData} from 'topola/model';
 import {idToFamMap, idToIndiMap} from '../util/gedcom_util';
 import {Coords, PlaceEvent} from './place_events';
 import {isLocated, Resolution} from './place_lookup';
+import {AncestorSide, parentIds} from './tree_filter';
 
 export interface AncestorLine {
   parentId: string;
@@ -51,12 +52,19 @@ interface Step {
   gap: boolean;
 }
 
-/** Lines connecting the birthplaces of the ancestors of the selected person. */
+/**
+ * Lines connecting the birthplaces of the ancestors of the selected person.
+ *
+ * @param options.side Only ancestors through this parent.
+ * @param options.maxGenerations Only this many generations back.
+ */
 export function computeAncestorLines(
   data: ModelData,
   selectedId: string,
   birthplaces: ReadonlyMap<string, Coords>,
+  options: {side?: AncestorSide; maxGenerations?: number} = {},
 ): AncestorLine[] {
+  const {side, maxGenerations = Infinity} = options;
   const indis = idToIndiMap(data);
   const fams = idToFamMap(data);
   const lines = new Map<string, AncestorLine>();
@@ -76,10 +84,13 @@ export function computeAncestorLines(
   // grows while it is being processed.
   for (let i = 0; i < queue.length; i++) {
     const {id, generation, anchor, gap} = queue[i];
+    if (generation >= maxGenerations) {
+      break;
+    }
     const famc = indis.get(id)?.famc;
     const fam = famc ? fams.get(famc) : undefined;
-    for (const parentId of [fam?.husb, fam?.wife]) {
-      if (!parentId || !indis.has(parentId)) {
+    for (const parentId of parentIds(fam, generation ? undefined : side)) {
+      if (!indis.has(parentId)) {
         continue;
       }
       const coords = birthplaces.get(parentId);

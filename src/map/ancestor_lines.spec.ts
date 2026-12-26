@@ -48,6 +48,17 @@ describe('computeAncestorLines', () => {
     expect(summary(data, 'a', ['b', 'd'])).toEqual(['d>b:2']);
   });
 
+  it('can be limited to one side and a number of generations', () => {
+    const all = places('a', 'b', 'c', 'd', 'e', 'f');
+    const both = family(['a', 'b', 'c'], ['b', 'd', 'e'], ['c', 'f']);
+    const parents = (options: Parameters<typeof computeAncestorLines>[3]) =>
+      computeAncestorLines(both, 'a', all, options).map((l) => l.parentId);
+    expect(parents({side: 'father'})).toEqual(['b', 'd', 'e']);
+    expect(parents({side: 'mother'})).toEqual(['c', 'f']);
+    expect(parents({maxGenerations: 1})).toEqual(['b', 'c']);
+    expect(parents({side: 'father', maxGenerations: 1})).toEqual(['b']);
+  });
+
   it('skips zero-length lines', () => {
     const coords = new Map([
       ['a', {lat: 1, lng: 1}],

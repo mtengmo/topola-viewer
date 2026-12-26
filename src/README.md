@@ -9,7 +9,8 @@ logic, data source adapters, menus, side panel, translations, and utilities.
 - **[datasource](datasource)**: Implements data sources for loading GEDCOM
   files, URLs, WikiTree API data, and embedded data.
 - **[map](map)**: The map view: finds coordinates for the places in the data and
-  shows them on a Leaflet map with lines between ancestors' birthplaces.
+  shows them on a Leaflet map with lines between ancestors' birthplaces. The map
+  can be limited to a part of the tree around the selected person.
 - **[menu](menu)**: Contains components for the top navigation bar, search bar,
   and various menus (upload, URL, WikiTree).
 - **[sidepanel](sidepanel)**: Contains components for the side panel, which
