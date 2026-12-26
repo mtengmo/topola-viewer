@@ -6,6 +6,7 @@ import {
   IconFolderOpen,
   IconHourglass,
   IconLogout,
+  IconMap2,
   IconMenu2,
   IconPrinter,
   IconTrain,
@@ -142,6 +143,12 @@ export function TopBar(props: Props) {
             defaultMessage="Transit map (experimental)"
           />
         </Menu.Item>
+        <Menu.Item
+          leftSection={<IconMap2 size={18} />}
+          onClick={() => changeView('map')}
+        >
+          <FormattedMessage id="menu.map" defaultMessage="Map (experimental)" />
+        </Menu.Item>
       </>
     );
     switch (screenSize) {
@@ -234,6 +241,7 @@ export function TopBar(props: Props) {
             <Menu.Item
               leftSection={<IconPrinter size={18} />}
               onClick={props.eventHandlers?.onPrint}
+              disabled={!props.allowPrintAndDownload}
             >
               <FormattedMessage id="menu.print" defaultMessage="Print" />
             </Menu.Item>
@@ -243,6 +251,7 @@ export function TopBar(props: Props) {
             <Menu.Item
               leftSection={<IconDownload size={18} />}
               onClick={props.eventHandlers?.onDownloadPdf}
+              disabled={!props.allowPrintAndDownload}
             >
               <FormattedMessage
                 id="menu.download_pdf"
@@ -252,6 +261,7 @@ export function TopBar(props: Props) {
             <Menu.Item
               leftSection={<IconDownload size={18} />}
               onClick={props.eventHandlers?.onDownloadPng}
+              disabled={!props.allowPrintAndDownload}
             >
               <FormattedMessage
                 id="menu.download_png"
@@ -261,6 +271,7 @@ export function TopBar(props: Props) {
             <Menu.Item
               leftSection={<IconDownload size={18} />}
               onClick={props.eventHandlers?.onDownloadSvg}
+              disabled={!props.allowPrintAndDownload}
             >
               <FormattedMessage
                 id="menu.download_svg"

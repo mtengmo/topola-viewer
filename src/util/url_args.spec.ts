@@ -162,6 +162,9 @@ describe('url_args', () => {
       expect(getArguments(createLocation('?view=transit')).chartType).toBe(
         ChartType.Transit,
       );
+      expect(getArguments(createLocation('?view=map')).chartType).toBe(
+        ChartType.Map,
+      );
       expect(getArguments(createLocation('?view=unknown')).chartType).toBe(
         ChartType.Hourglass,
       );

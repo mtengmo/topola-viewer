@@ -1,5 +1,5 @@
 import {Center, Loader} from '@mantine/core';
-import {useCallback, useState} from 'react';
+import {lazy, Suspense, useCallback, useState} from 'react';
 import {useIntl} from 'react-intl';
 import {Chart} from '../chart/chart';
 import {
@@ -24,6 +24,9 @@ import {getGenerationsDown, getGenerationsUp} from '../sidepanel/config/config';
 import {SidePanel} from '../sidepanel/side-panel';
 import {analyticsEvent} from '../util/analytics';
 import {IndiInfo} from '../util/gedcom_util';
+
+// Loaded lazily to keep Leaflet out of the main bundle.
+const FamilyMap = lazy(() => import('../map/family_map'));
 
 export enum AppState {
   INITIAL,
@@ -153,6 +156,24 @@ export function ViewPage() {
         />
       );
     }
+    if (chartType === ChartType.Map) {
+      return (
+        <Suspense
+          fallback={
+            <Center style={{width: '100%'}}>
+              <Loader size="xl" />
+            </Center>
+          }
+        >
+          <FamilyMap
+            data={data}
+            selection={selection}
+            onSelection={onSelection}
+            onFirstRender={() => setLoadingStatus('')}
+          />
+        </Suspense>
+      );
+    }
     return (
       <Chart
         data={data.chartData}
@@ -206,7 +227,8 @@ export function ViewPage() {
                 onConfigChange={onConfigChange}
                 onExpandAll={
                   chartType !== ChartType.Fancy &&
-                  chartType !== ChartType.Donatso
+                  chartType !== ChartType.Donatso &&
+                  chartType !== ChartType.Map
                     ? () => setExpandAllRequest((n) => n + 1)
                     : undefined
                 }
@@ -236,7 +258,9 @@ export function ViewPage() {
       <TopBar
         data={data?.chartData}
         allowAllRelativesChart={sourceSpec?.source !== DataSourceEnum.WIKITREE}
-        allowPrintAndDownload={chartType !== ChartType.Donatso}
+        allowPrintAndDownload={
+          chartType !== ChartType.Donatso && chartType !== ChartType.Map
+        }
         showingChart={
           state === AppState.SHOWING_CHART || state === AppState.LOADING_MORE
         }
