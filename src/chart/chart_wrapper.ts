@@ -467,6 +467,8 @@ export class ChartWrapper {
       chart:
         props.chartType === ChartType.Relatives ? 'relatives' : 'hourglass',
       direction: 'down',
+      // Cousin marriages: draw the descendants of a repeated family once.
+      repeatedFamilies: 'once',
       maxAncestorGenerations: props.generationsUp,
       maxDescendantGenerations: props.generationsDown,
       expanders: true,
