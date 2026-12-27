@@ -1,4 +1,5 @@
 {
+  "menu.language": "Idioma",
   "menu.open": "Abrir",
   "menu.open_file": "Abrir arquivo",
   "menu.load_from_url": "Carregar de URL",
@@ -170,6 +171,7 @@
   "family.mother": "Mãe",
   "family.husband": "Marido",
   "family.wife": "Esposa",
+  "family.partner": "Companheiro(a)",
   "family.unknown_spouse": "Cônjuge desconhecido",
   "family.children": "Filhos",
   "family.child": "Filho(a)",

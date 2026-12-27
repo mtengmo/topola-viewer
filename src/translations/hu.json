@@ -1,4 +1,5 @@
 {
+  "menu.language": "Nyelv",
   "menu.open": "Megnyitás",
   "menu.open_file": "Fájl megnyitása",
   "menu.load_from_url": "Betöltés URL-ről",
@@ -170,6 +171,7 @@
   "family.mother": "Anya",
   "family.husband": "Férj",
   "family.wife": "Feleség",
+  "family.partner": "Élettárs",
   "family.unknown_spouse": "Ismeretlen házastárs",
   "family.children": "Gyermekek",
   "family.child": "Gyermek",

@@ -1,4 +1,5 @@
 {
+  "menu.language": "Taal",
   "menu.open": "Openen",
   "menu.open_file": "Bestand openen",
   "menu.load_from_url": "Laden vanaf URL",
@@ -170,6 +171,7 @@
   "family.mother": "Moeder",
   "family.husband": "Echtgenoot",
   "family.wife": "Echtgenote",
+  "family.partner": "Partner",
   "family.unknown_spouse": "Onbekende echtgenoot",
   "family.children": "Kinderen",
   "family.child": "Kind",

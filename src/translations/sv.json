@@ -1,4 +1,5 @@
 {
+  "menu.language": "Språk",
   "menu.open": "Öppna",
   "menu.open_file": "Öppna fil",
   "menu.load_from_url": "Öppna URL",
@@ -159,6 +160,7 @@
   "family.mother": "Mor",
   "family.husband": "Make",
   "family.wife": "Hustru",
+  "family.partner": "Sambo",
   "family.unknown_spouse": "Okänd make/hustru",
   "family.children": "Barn",
   "family.child": "Barn",

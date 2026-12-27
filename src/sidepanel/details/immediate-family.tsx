@@ -48,8 +48,20 @@ function mapSpousalFamily(
     .sort((a, b) => compareDates(a.parsedDate, b.parsedDate))
     .map((item) => item.childEntry);
 
+  // An unmarried couple living together, recorded as a custom event.
+  const cohabiting =
+    !familyRecord.tree?.some((sub) => sub.tag === 'MARR') &&
+    !!familyRecord.tree?.some(
+      (sub) =>
+        sub.tag === 'EVEN' &&
+        sub.tree.some(
+          (type) => type.tag === 'TYPE' && /^sambor?$/i.test(type.data.trim()),
+        ),
+    );
+
   return {
     familyId: pointerToId(familyRecord.pointer),
+    cohabiting,
     spouseTag: spouseSubEntry?.tag,
     spouseRecord,
     children: sortedChildren,
@@ -166,7 +178,12 @@ export function ImmediateFamily(props: Props) {
               {group.spouseRecord ? (
                 <div>
                   <strong>
-                    {group.spouseTag === 'HUSB' ? (
+                    {group.cohabiting ? (
+                      <FormattedMessage
+                        id="family.partner"
+                        defaultMessage="Partner"
+                      />
+                    ) : group.spouseTag === 'HUSB' ? (
                       <FormattedMessage
                         id="family.husband"
                         defaultMessage="Husband"

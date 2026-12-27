@@ -24,6 +24,7 @@ import {Media} from '../util/media';
 import {getUrlForArgs} from '../util/url_args';
 import {isOnWikitreeDomain} from '../util/wikitree_util';
 import {GoogleDriveMenu} from './google_drive_menu';
+import {LanguageMenu} from './language_menu';
 import {MenuItem, MenuType} from './menu_item';
 import {SearchBar} from './search';
 import {UploadMenu} from './upload_menu';
@@ -449,6 +450,7 @@ export function TopBar(props: Props) {
             hideShortcutHint={true}
           />
         )}
+        <LanguageMenu />
       </>
     );
   }
@@ -468,6 +470,7 @@ export function TopBar(props: Props) {
         >
           {googleDriveDisconnectMenu(ScreenSize.LARGE)}
           {wikiTreeLoginMenu(ScreenSize.LARGE)}
+          <LanguageMenu />
           <a
             className="topbar-item"
             href="https://github.com/PeWu/topola-viewer"

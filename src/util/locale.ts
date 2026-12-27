@@ -38,6 +38,25 @@ export const SUPPORTED_LANGUAGES = new Set<string>([
   ...Object.keys(MESSAGES),
 ]);
 
+const LANGUAGE_KEY = 'topola-language';
+
+/** Returns the language chosen in the language menu, if any. */
+export function getStoredLanguage(): string | undefined {
+  try {
+    return localStorage.getItem(LANGUAGE_KEY) ?? undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function storeLanguage(language: string) {
+  try {
+    localStorage.setItem(LANGUAGE_KEY, language);
+  } catch (e) {
+    console.warn('Failed to store the language: ' + e);
+  }
+}
+
 /**
  * Extracts the trimmed `lang` query parameter value from a URL search string,
  * or returns `undefined` if absent or blank.
@@ -74,6 +93,8 @@ export interface ResolveLanguageOptions {
   hashSearch?: string;
   /** Top-level query string (e.g. `window.location.search`). */
   windowSearch?: string;
+  /** Language previously chosen in the language menu. */
+  storedLanguage?: string;
   /** Browser locale (e.g. `navigator.language`). */
   navigatorLanguage?: string;
 }
@@ -82,7 +103,8 @@ export interface ResolveLanguageOptions {
  * Resolves the UI language to use, checking in priority order:
  * 1. `lang` query parameter in the hash route (`#/view?...&lang=pl`)
  * 2. `lang` query parameter in the top-level URL (`/?lang=pl#/view?...`)
- * 3. Browser language (`navigator.language`)
+ * 3. Language chosen in the language menu
+ * 4. Browser language (`navigator.language`)
  *
  * Full locale tags (e.g. `de-DE`, `nl_NL`, `en-GB`) are reduced to their
  * primary language subtag. If the resulting language is not supported, English
@@ -92,6 +114,7 @@ export function resolveLanguage(options: ResolveLanguageOptions): string {
   const rawLocale =
     getLangParam(options.hashSearch) ??
     getLangParam(options.windowSearch) ??
+    options.storedLanguage ??
     options.navigatorLanguage;
   const primary = extractPrimaryLanguage(rawLocale);
   if (primary && SUPPORTED_LANGUAGES.has(primary)) {

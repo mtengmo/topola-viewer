@@ -1,4 +1,5 @@
 {
+  "menu.language": "Lingua",
   "menu.open": "Apri",
   "menu.open_file": "Apri file",
   "menu.load_from_url": "Apri URL",
@@ -159,6 +160,7 @@
   "family.mother": "Madre",
   "family.husband": "Marito",
   "family.wife": "Moglie",
+  "family.partner": "Partner",
   "family.unknown_spouse": "Coniuge sconosciuto",
   "family.children": "Figli",
   "family.child": "Figlio/a",

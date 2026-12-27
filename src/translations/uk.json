@@ -1,4 +1,5 @@
 {
+  "menu.language": "Мова",
   "menu.open": "Відкрити",
   "menu.open_file": "Відкрити файл",
   "menu.load_from_url": "Завантажити з URL",
@@ -170,6 +171,7 @@
   "family.mother": "Мати",
   "family.husband": "Чоловік",
   "family.wife": "Дружина",
+  "family.partner": "Партнер",
   "family.unknown_spouse": "Невідомий чоловік / дружина",
   "family.children": "Діти",
   "family.child": "Дитина",

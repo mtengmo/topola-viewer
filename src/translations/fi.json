@@ -1,4 +1,5 @@
 {
+  "menu.language": "Kieli",
   "menu.open": "Avaa",
   "menu.open_file": "Avaa tiedosto",
   "menu.load_from_url": "Lataa URL-osoitteesta",
@@ -170,6 +171,7 @@
   "family.mother": "Äiti",
   "family.husband": "Aviomies",
   "family.wife": "Vaimo",
+  "family.partner": "Avopuoliso",
   "family.unknown_spouse": "Tuntematon puoliso",
   "family.children": "Lapset",
   "family.child": "Lapsi",

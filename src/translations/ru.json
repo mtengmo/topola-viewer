@@ -1,4 +1,5 @@
 {
+  "menu.language": "Язык",
   "menu.open": "Открыть",
   "menu.open_file": "Открыть файл",
   "menu.load_from_url": "Открыть URL",
@@ -159,6 +160,7 @@
   "family.mother": "Мать",
   "family.husband": "Муж",
   "family.wife": "Жена",
+  "family.partner": "Партнёр",
   "family.unknown_spouse": "Неизвестный супруг(а)",
   "family.children": "Дети",
   "family.child": "Ребёнок",

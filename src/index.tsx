@@ -15,7 +15,11 @@ import {IntlProvider} from 'react-intl';
 import {HashRouter as Router, useLocation} from 'react-router';
 import {App} from './app';
 import './index.css';
-import {getMessagesForLanguage, resolveLanguage} from './util/locale';
+import {
+  getMessagesForLanguage,
+  getStoredLanguage,
+  resolveLanguage,
+} from './util/locale';
 import {MediaContextProvider, mediaStyles} from './util/media';
 
 const theme = createTheme({
@@ -30,6 +34,7 @@ function LocalizedApp() {
   const language = resolveLanguage({
     hashSearch: location.search,
     windowSearch: typeof window !== 'undefined' ? window.location.search : '',
+    storedLanguage: getStoredLanguage(),
     navigatorLanguage:
       typeof navigator !== 'undefined' ? navigator.language : undefined,
   });
