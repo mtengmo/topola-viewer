@@ -205,6 +205,8 @@
   "map.loading": "Läser in platslistan…",
   "map.load_failed": "Platslistan kunde inte läsas in. Endast platser med koordinater visas.",
   "map.generations": "Generationer bakåt",
+  "map.key_close": "Stäng förklaringen",
+  "map.key_show": "Visa förklaringen",
   "map.key": "Vad betyder färgerna?",
   "map.key_dots": "Prickar",
   "map.key_selected": "Något i den valda personens liv hände här",

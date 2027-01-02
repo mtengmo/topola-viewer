@@ -1,8 +1,7 @@
-import {GedcomEntry} from 'parse-gedcom';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {ModelData} from 'topola/model';
 import {analyticsEvent} from '../util/analytics';
-import {IndiInfo} from '../util/gedcom_util';
+import {GedcomData, IndiInfo} from '../util/gedcom_util';
 import {buildSearchIndex, SearchIndex, SearchResult} from './search_index';
 import {useSearchShortcut} from './use_search_shortcut';
 
@@ -22,8 +21,8 @@ function scheduleIdleTask(callback: () => void, timeout = 5000): () => void {
 interface UseSearchProps {
   /** Data used for the search index. */
   data?: ModelData;
-  /** GEDCOM records of the individuals, used for married names. */
-  gedcomIndis?: {[id: string]: GedcomEntry};
+  /** GEDCOM records, used for married names and the full-text search. */
+  gedcom?: GedcomData;
   /** Callback triggered when a search result is selected. */
   onSelection?: (indiInfo: IndiInfo) => void;
 }
@@ -46,7 +45,7 @@ interface UseSearchResult {
  */
 export function useSearch({
   data,
-  gedcomIndis,
+  gedcom,
   onSelection,
 }: UseSearchProps): UseSearchResult {
   useSearchShortcut();
@@ -56,8 +55,8 @@ export function useSearch({
   const searchIndex = useRef<SearchIndex | undefined>(undefined);
   const latestDataRef = useRef(data);
   latestDataRef.current = data;
-  const latestGedcomRef = useRef(gedcomIndis);
-  latestGedcomRef.current = gedcomIndis;
+  const latestGedcomRef = useRef(gedcom);
+  latestGedcomRef.current = gedcom;
 
   // Build search index once for both desktop and mobile search bars
   useEffect(() => {
@@ -70,6 +69,7 @@ export function useSearch({
       if (!searchIndex.current) {
         searchIndex.current = buildSearchIndex(
           currentData,
+          latestGedcomRef.current?.indis,
           latestGedcomRef.current,
         );
       }
@@ -91,6 +91,7 @@ export function useSearch({
       if (!searchIndex.current) {
         searchIndex.current = buildSearchIndex(
           currentData,
+          latestGedcomRef.current?.indis,
           latestGedcomRef.current,
         );
       }

@@ -125,7 +125,7 @@ export const SearchBar = React.memo(function SearchBar(props: Props) {
 
         {hasValue && (
           <Combobox.Dropdown className="results" p={0}>
-            <Combobox.Options>
+            <Combobox.Options mah="70vh" style={{overflowY: 'auto'}}>
               {hasResults ? (
                 props.results.map((result, index) => (
                   <Combobox.Option
@@ -159,6 +159,11 @@ export const SearchBar = React.memo(function SearchBar(props: Props) {
                     >
                       {getDescriptionLine(result.indi, intl)}
                     </div>
+                    {result.match ? (
+                      <div style={{fontSize: '13px', marginTop: 2}}>
+                        {result.match}
+                      </div>
+                    ) : null}
                   </Combobox.Option>
                 ))
               ) : (

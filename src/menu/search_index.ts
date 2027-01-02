@@ -7,7 +7,8 @@ import lunrRu from 'lunr-languages/lunr.ru';
 import lunrStemmer from 'lunr-languages/lunr.stemmer.support';
 import {GedcomEntry} from 'parse-gedcom';
 import {FamilyRecord, ModelData, PersonRecord} from 'topola/model';
-import {idToFamMap, idToIndiMap} from '../util/gedcom_util';
+import {GedcomData, idToFamMap, idToIndiMap} from '../util/gedcom_util';
+import {normalize, personText, textMatcher} from './full_text';
 import {getSearchName, SearchName} from './search_name';
 
 lunrStemmer(lunr);
@@ -16,7 +17,8 @@ lunrFr(lunr);
 lunrIt(lunr);
 lunrRu(lunr);
 
-const MAX_RESULTS = 8;
+const MAX_NAME_RESULTS = 8;
+const MAX_RESULTS = 25;
 
 export interface SearchResult {
   id: string;
@@ -24,19 +26,12 @@ export interface SearchResult {
   /** The name to show, which is the birth name. */
   name: string;
   marriedNames: string[];
+  /** The matching text, for people found by something else than the name. */
+  match?: string;
 }
 
 export interface SearchIndex {
   search(input: string): SearchResult[];
-}
-
-/** Removes accents from letters, e.g. ó->o, ę->e. */
-function normalize(input: string) {
-  return input
-    .toLocaleLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/\u0142/g, 'l'); // Special case: ł is not affected by NFD.
 }
 
 /** Comparator to sort by score first, then by id. */
@@ -66,10 +61,12 @@ class LunrSearchIndex implements SearchIndex {
   private indiMap: Map<string, PersonRecord>;
   private famMap: Map<string, FamilyRecord>;
   private names = new Map<string, SearchName>();
+  private texts = new Map<string, string[]>();
 
   constructor(
     data: ModelData,
     private gedcomIndis: {[id: string]: GedcomEntry},
+    private gedcom: Partial<GedcomData>,
   ) {
     this.indiMap = idToIndiMap(data);
     this.famMap = idToFamMap(data);
@@ -99,6 +96,10 @@ class LunrSearchIndex implements SearchIndex {
       self.indiMap.forEach((indi) => {
         const searchName = getSearchName(indi, self.gedcomIndis[indi.id]);
         self.names.set(indi.id, searchName);
+        const entry = self.gedcomIndis[indi.id];
+        if (entry && !indi.id.startsWith('private_')) {
+          self.texts.set(indi.id, personText(entry, self.gedcom));
+        }
         const name = searchName.name;
         const marriedName = searchName.marriedNames.join(' ');
         const spouseLastName = getHusbandLastName(
@@ -153,26 +154,45 @@ class LunrSearchIndex implements SearchIndex {
   }
 
   public search(input: string): SearchResult[] {
+    const byName = this.searchNames(input)
+      .sort(compare)
+      .slice(0, MAX_NAME_RESULTS)
+      .map((result) => this.toResult(result.ref));
+    const found = new Set(byName.map((result) => result.id));
+    const matcher = textMatcher(input);
+    const byText: SearchResult[] = [];
+    for (const [id, lines] of this.texts) {
+      if (byName.length + byText.length >= MAX_RESULTS) {
+        break;
+      }
+      const match = found.has(id) ? undefined : matcher(lines);
+      if (match !== undefined) {
+        byText.push({...this.toResult(id), match});
+      }
+    }
+    return [...byName, ...byText];
+  }
+
+  private searchNames(input: string): lunr.Index.Result[] {
     const query = input
       .split(' ')
       .filter((s) => !!s)
-      .map((s) => `${s} ${s}*`)
+      .map((s) => (s.includes('*') ? s : `${s} ${s}*`))
       .join(' ');
-    const results = this.index.search(query);
-    return results
-      .sort(compare)
-      .slice(0, MAX_RESULTS)
-      .map((result) => ({
-        id: result.ref,
-        indi: this.indiMap.get(result.ref) || {
-          id: result.ref,
-          firstName: 'INDI NOT FOUND',
-        },
-        ...(this.names.get(result.ref) || {
-          name: 'INDI NOT FOUND',
-          marriedNames: [],
-        }),
-      }));
+    try {
+      return this.index.search(query);
+    } catch (_e) {
+      // Characters such as ":" have a special meaning in lunr queries.
+      return [];
+    }
+  }
+
+  private toResult(id: string): SearchResult {
+    return {
+      id,
+      indi: this.indiMap.get(id) || {id, firstName: 'INDI NOT FOUND'},
+      ...(this.names.get(id) || {name: 'INDI NOT FOUND', marriedNames: []}),
+    };
   }
 }
 
@@ -180,8 +200,9 @@ class LunrSearchIndex implements SearchIndex {
 export function buildSearchIndex(
   data: ModelData,
   gedcomIndis: {[id: string]: GedcomEntry} = {},
+  gedcom: Partial<GedcomData> = {},
 ): SearchIndex {
-  const index = new LunrSearchIndex(data, gedcomIndis);
+  const index = new LunrSearchIndex(data, gedcomIndis, gedcom);
   index.initialize();
   return index;
 }

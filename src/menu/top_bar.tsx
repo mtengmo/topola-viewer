@@ -12,13 +12,12 @@ import {
   IconTrain,
   IconUsers,
 } from '@tabler/icons-react';
-import {GedcomEntry} from 'parse-gedcom';
 import queryString from 'query-string';
 import {FormattedMessage} from 'react-intl';
 import {Link, useLocation, useNavigate} from 'react-router';
 import {ModelData} from 'topola/model';
 import {isGoogleDriveConfigured} from '../datasource/google_drive_service';
-import {IndiInfo} from '../util/gedcom_util';
+import {GedcomData, IndiInfo} from '../util/gedcom_util';
 import {buildSearchWithPreservedLang} from '../util/locale';
 import {Media} from '../util/media';
 import {getUrlForArgs} from '../util/url_args';
@@ -50,8 +49,8 @@ interface Props {
   showingChart: boolean;
   /** Data used for the search index. */
   data?: ModelData;
-  /** GEDCOM records of the individuals, used by the search. */
-  gedcomIndis?: {[id: string]: GedcomEntry};
+  /** GEDCOM records, used by the search. */
+  gedcom?: GedcomData;
   standalone: boolean;
   /** Whether to show the "All relatives" chart type in the menu. */
   allowAllRelativesChart?: boolean;
@@ -79,7 +78,7 @@ export function TopBar(props: Props) {
   const {searchResults, searchString, setSearchString, handleResultSelect} =
     useSearch({
       data: props.data,
-      gedcomIndis: props.gedcomIndis,
+      gedcom: props.gedcom,
       onSelection: props.eventHandlers?.onSelection,
     });
 

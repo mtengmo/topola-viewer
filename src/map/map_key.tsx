@@ -1,7 +1,11 @@
-import {Paper} from '@mantine/core';
-import {IconChevronDown, IconChevronRight} from '@tabler/icons-react';
+import {CloseButton, Paper} from '@mantine/core';
+import {
+  IconChevronDown,
+  IconChevronRight,
+  IconInfoCircle,
+} from '@tabler/icons-react';
 import {ReactNode, useState} from 'react';
-import {FormattedMessage} from 'react-intl';
+import {FormattedMessage, useIntl} from 'react-intl';
 
 interface Props {
   /** Generations with lines on the map. */
@@ -36,13 +40,61 @@ function Entry(props: {sample: ReactNode; children: ReactNode}) {
   );
 }
 
+const HIDDEN_KEY = 'topola.map.keyHidden';
+
+function loadHidden() {
+  try {
+    return localStorage.getItem(HIDDEN_KEY) === 'true';
+  } catch (_e) {
+    return false;
+  }
+}
+
 /** Colours of the generations and an explanation of the symbols on the map. */
 export function MapKey(props: Props) {
   const [open, setOpen] = useState(false);
+  const [hidden, setHidden] = useState(loadHidden);
+  const intl = useIntl();
   const lineColor = props.generations[0]?.color || '#1c3fb5';
+
+  function hide(value: boolean) {
+    setHidden(value);
+    try {
+      localStorage.setItem(HIDDEN_KEY, String(value));
+    } catch (_e) {
+      // Storage may be disabled. The choice is kept for this session.
+    }
+  }
+
+  if (hidden) {
+    return (
+      <Paper shadow="sm" withBorder className="map-legend">
+        <button
+          type="button"
+          className="map-key-toggle"
+          onClick={() => hide(false)}
+        >
+          <IconInfoCircle size={16} />
+          <FormattedMessage
+            id="map.key_show"
+            defaultMessage="Show the map key"
+          />
+        </button>
+      </Paper>
+    );
+  }
 
   return (
     <Paper shadow="sm" withBorder className="map-legend">
+      <CloseButton
+        size="sm"
+        className="map-key-close"
+        aria-label={intl.formatMessage({
+          id: 'map.key_close',
+          defaultMessage: 'Close the map key',
+        })}
+        onClick={() => hide(true)}
+      />
       {props.generations.length ? (
         <div>
           <FormattedMessage

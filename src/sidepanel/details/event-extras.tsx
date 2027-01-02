@@ -58,11 +58,13 @@ function eventNotes(notes: string[][] | undefined) {
 }
 
 export function EventExtras(props: Props) {
-  const [activeTab, setActiveTab] = useState<string | null>(null);
+  // Notes are shown without having to open them.
+  const defaultTab = props.notes?.length ? 'notes' : null;
+  const [activeTab, setActiveTab] = useState<string | null>(defaultTab);
   const [indi, setIndi] = useState('');
 
   if (!indi || indi !== props.indi) {
-    setActiveTab(null);
+    setActiveTab(defaultTab);
     setIndi(props.indi);
   }
 
